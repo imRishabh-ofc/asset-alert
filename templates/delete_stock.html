@@ -1,0 +1,25 @@
+<!-- © 2025 Rishabh Pandey. All rights reserved. -->
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AssetAlert</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='delete.css') }}">
+    <link rel="icon" href="/static/favicon.png">
+</head>
+<body>
+    <h1>Delete Stock</h1>
+    <p>Are you sure you want to delete the following stock?</p>
+    <ul>
+        <li><strong>Name:</strong> {{ stock.full_name }}</li>
+        <li><strong>Symbol:</strong> {{ stock.symbol }}</li>
+        <li><strong>Quantity:</strong> {{ stock.quantity }}</li>
+        <li><strong>Bought Price:</strong> ₹{{ stock.bought_price }}</li>
+    </ul>
+    <form method="post">
+        <button type="submit">✅ Yes, Delete</button>
+        <a href="/" class="cancel">❌ Cancel</a>
+    </form>
+</body>
+</html>

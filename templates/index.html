@@ -1,0 +1,135 @@
+<!-- © 2025 Rishabh Pandey. All rights reserved. -->
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AssetAlert</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" href="/static/favicon.png">
+    <style>
+        .action-links a {
+            margin-right: 12px;
+            display: inline-block;
+            font-size: 18px;
+        }
+
+        @media (max-width: 768px) {
+            .action-links a {
+                font-size: 20px;
+                padding: 8px;
+                display: inline-block;
+            }
+
+            td {
+                word-wrap: break-word;
+                overflow-wrap: break-word;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>📊 My Portfolio</h1>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+        <div class="flash-msg">
+        {% for message in messages %}
+            {{ message }}
+        {% endfor %}
+        </div>
+    {% endif %}
+    {% endwith %}
+
+    <a class="add-link" href="/add">➕ Add New Stock</a>
+    <hr>
+
+    {% if stocks %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Full Name</th>
+                    <th>Symbol</th>
+                    <th>Bought @</th>
+                    <th>Current ₹</th>
+                    <th>Target</th>
+                    <th>Profit/Loss</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stock in stocks %}
+                    <tr>
+                        <td data-label="Full Name">{{ stock.full_name }}</td>
+                        <td data-label="Symbol">{{ stock.symbol }}</td>
+                        <td data-label="Bought @">₹{{ stock.bought_price }}</td>
+                        <td data-label="Current ₹">
+                            {% if stock.current_price %}
+                                ₹{{ stock.current_price }}
+                            {% else %}
+                                ⏳
+                            {% endif %}
+                        </td>
+                        <td data-label="Target">
+                            {% if stock.target_price %}
+                                ₹{{ stock.target_price }}
+                            {% elif stock.target_percent %}
+                                {{ stock.target_percent }}%
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td data-label="Profit/Loss" class="{% if stock.current_price %}
+                                        {% set diff = (stock.current_price - stock.bought_price) * stock.quantity %}
+                                        {% set initial = stock.bought_price * stock.quantity %}
+                                        {% set percent = (diff / initial) * 100 %}
+                                        {% if diff > 0 %}
+                                            green
+                                        {% elif diff < 0 %}
+                                            red
+                                        {% endif %}
+                                    {% endif %}">
+                            {% if stock.current_price %}
+                                ₹{{ "%.2f"|format(diff) }} ({{ "%.2f"|format(percent) }}%)
+                            {% else %}
+                                ⏳
+                            {% endif %}
+                        </td>
+                        <td data-label="Actions">
+                            <span class="action-links">
+                                <a href="/edit/{{ stock.id }}">✏️</a>
+                                <a href="/delete/{{ stock.id }}">🗑️</a>
+                            </span>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No stocks tracked yet.</p>
+    {% endif %}
+</body>
+
+<script>
+    async function refreshTable() {
+        try {
+            const response = await fetch(window.location.href);
+            const text = await response.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(text, 'text/html');
+            const newTable = doc.querySelector('table tbody');
+            const oldTable = document.querySelector('table tbody');
+
+            if (newTable && oldTable) {
+                oldTable.innerHTML = newTable.innerHTML;
+            }
+        } catch (err) {
+            console.error('[!] Error updating table:', err);
+        }
+    }
+
+    setInterval(refreshTable, 1000);
+</script>
+
+</html>

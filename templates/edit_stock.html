@@ -1,0 +1,51 @@
+<!-- © 2025 Rishabh Pandey. All rights reserved. -->
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AssetAlert</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='add_edit.css') }}">
+    <link rel="icon" href="/static/favicon.png">
+    <script>
+        function toggleTargetFields() {
+            const type = document.getElementById('target_type').value;
+            document.getElementById('target_price').disabled = (type !== 'price');
+            document.getElementById('target_percent').disabled = (type !== 'percent');
+        }
+        window.onload = toggleTargetFields;
+    </script>
+</head>
+<body>
+    <h1>Edit Stock</h1>
+    <form method="post">
+        <label>Full Name:</label><br>
+        <input type="text" name="name" value="{{ stock.full_name }}" readonly><br><br>
+
+        <label>Symbol (NSE):</label><br>
+        <input type="text" name="symbol" value="{{ stock.symbol }}" required><br><br>
+
+        <label>Quantity:</label><br>
+        <input type="number" step="0.01" name="quantity" value="{{ stock.quantity }}" required><br><br>
+
+        <label>Bought Price (₹):</label><br>
+        <input type="number" step="0.01" name="bought_price" value="{{ stock.bought_price }}" required><br><br>
+
+        <label>Target Type:</label><br>
+        <select name="target_type" id="target_type" onchange="toggleTargetFields()" required>
+            <option value="price" {% if not stock.use_percent %}selected{% endif %}>Target Price</option>
+            <option value="percent" {% if stock.use_percent %}selected{% endif %}>Target %</option>
+        </select><br><br>
+
+        <label>Target Price (₹):</label><br>
+        <input type="number" step="0.01" name="target_price" id="target_price" value="{{ stock.target_price }}"><br><br>
+
+        <label>Target Percentage (%):</label><br>
+        <input type="number" step="0.01" name="target_percent" id="target_percent" value="{{ stock.target_percent }}"><br><br>
+
+        <button type="submit">Update Stock</button>
+    </form>
+    <br>
+    <a href="/">⬅️ Back</a>
+</body>
+</html>
