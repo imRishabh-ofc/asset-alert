@@ -1,13 +1,13 @@
 # © 2025 Rishabh Pandey. All rights reserved.
 
 
-from flask import Flask, render_template, request, redirect, url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, flash, session
+from flask_sqlalchemy import SQLAlchemy
 from models import db, Stock
 from utils import fetch_nse_stock
 import yfinance as yf
-import requests
+import requests, os, time
 from dotenv import load_dotenv
-import os
 
 load_dotenv()
 
@@ -49,10 +49,91 @@ def send_discord_alert(stock):
     except Exception as e:
         print(f"[!] Discord alert error: {e}")
 
+def send_discord_null(stock):
+    message = (
+        f"<@{USER_ID}> <@&{UPDATES_ROLE_ID}> @here\n\n"
+        f"🎯 **Null Point!**\n\n"
+        f"**{stock.full_name}** ({stock.symbol})\n"
+        f"Bought at ₹{stock.bought_price:.2f} | Qty: {stock.quantity}\n"
+        f"Current Price: ₹{stock.current_price:.2f}\n"
+    )
+
+    payload = {
+        "content": message,
+        "allowed_mentions": {
+            "parse": ["roles", "everyone"]
+        }
+    }
+
+    try:
+        response = requests.post(DISCORD_WEBHOOK_URL, json=payload)
+        if response.status_code != 204:
+            print(f"[!] Failed to send alert: {response.status_code} {response.text}")
+    except Exception as e:
+        print(f"[!] Discord alert error: {e}")
+
+
 # 404 PAGE NOT FOUND
 @app.errorhandler(404)
 def page_not_found(e):
     return render_template("404.html"), 404
+
+# Average Calculator
+@app.route('/average', methods=['GET', 'POST'])
+def stock_avg():
+    if request.method == 'POST':
+        try:
+            stock_id = int(request.form.get('stock_id'))
+            prices = request.form.getlist('price[]')
+            quantities = request.form.getlist('quantity[]')
+
+            total_cost = 0
+            total_qty = 0
+
+            for p, q in zip(prices, quantities):
+                if not p.strip() or not q.strip():
+                    continue  # Skip empty fields
+
+                price = float(p)
+                qty = float(q)
+
+                if qty <= 0:
+                    flash("Quantity must be greater than 0.")
+                    return redirect(url_for('stock_avg'))
+
+                total_cost += price * qty
+                total_qty += qty
+
+            if total_qty == 0:
+                flash("❌ Total quantity is zero. Cannot calculate average.")
+                return redirect(url_for('stock_avg'))
+
+            avg_price = total_cost / total_qty
+
+            stock = Stock.query.get(stock_id)
+            if stock:
+                stock.bought_price = round(avg_price, 2)
+                stock.quantity = total_qty
+                db.session.commit()
+                result_msg = f"✅ Average price updated: ₹{round(avg_price, 2)} for qty: {total_qty}"
+            else:
+                result_msg = "❌ Stock not found."
+
+            # Pass to template via session
+            session['avg_result'] = result_msg
+            session['calculated'] = True
+
+            return redirect(url_for('stock_avg'))
+
+        except Exception as e:
+            flash(f"❌ Error calculating average: {e}")
+            return redirect(url_for('stock_avg'))
+
+    # GET request
+    stocks = Stock.query.all()
+    avg_result = session.pop('avg_result', None)
+    calculated = session.pop('calculated', False)
+    return render_template("stock_avg.html", stocks=stocks, avg_result=avg_result, calculated=calculated)
 
 # Home - Show all stocks with current price and P/L
 @app.route('/')
@@ -87,7 +168,9 @@ def index():
                 send_discord_alert(stock)
                 stock.alerted = True
                 db.session.commit()
-
+            # Check if profil is null
+            if stock.bought_price == stock.current_price:
+                send_discord_null(stock)
         else:
             stock.profit_loss = None
 

@@ -4,8 +4,10 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>AssetAlert</title>
+    <title>Asset Alert</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="icon" href="/static/favicon.png">
     <style>
@@ -14,23 +16,11 @@
             display: inline-block;
             font-size: 18px;
         }
-
-        @media (max-width: 768px) {
-            .action-links a {
-                font-size: 20px;
-                padding: 8px;
-                display: inline-block;
-            }
-
-            td {
-                word-wrap: break-word;
-                overflow-wrap: break-word;
-            }
-        }
+        
     </style>
 </head>
 <body>
-    <h1>📊 My Portfolio</h1>
+    <h1><i class="bi bi-graph-up"></i> My Portfolio</h1>
 
     {% with messages = get_flashed_messages() %}
     {% if messages %}
@@ -42,7 +32,9 @@
     {% endif %}
     {% endwith %}
 
-    <a class="add-link" href="/add">➕ Add New Stock</a>
+    <hr>
+    <a class="avg-link" class="right" href="/average">Average Calculator</a>
+    <a class="add-link" class="left" href="/add">Add New Stock</a>
     <hr>
 
     {% if stocks %}
@@ -51,8 +43,9 @@
                 <tr>
                     <th>Full Name</th>
                     <th>Symbol</th>
-                    <th>Bought @</th>
-                    <th>Current ₹</th>
+                    <th>Buying Price</th>
+                    <th>QTY</th>
+                    <th>Current Price</th>
                     <th>Target</th>
                     <th>Profit/Loss</th>
                     <th>Actions</th>
@@ -63,17 +56,18 @@
                     <tr>
                         <td data-label="Full Name">{{ stock.full_name }}</td>
                         <td data-label="Symbol">{{ stock.symbol }}</td>
-                        <td data-label="Bought @">₹{{ stock.bought_price }}</td>
-                        <td data-label="Current ₹">
+                        <td data-label="Buying Price">Rs {{ stock.bought_price }}</td>
+                        <td data-label="Quantity">{{ stock.quantity }}</td>
+                        <td data-label="Current Price">
                             {% if stock.current_price %}
-                                ₹{{ stock.current_price }}
+                                Rs {{ stock.current_price }}
                             {% else %}
-                                ⏳
+                                
                             {% endif %}
                         </td>
                         <td data-label="Target">
                             {% if stock.target_price %}
-                                ₹{{ stock.target_price }}
+                                Rs {{ stock.target_price }}
                             {% elif stock.target_percent %}
                                 {{ stock.target_percent }}%
                             {% else %}
@@ -91,15 +85,15 @@
                                         {% endif %}
                                     {% endif %}">
                             {% if stock.current_price %}
-                                ₹{{ "%.2f"|format(diff) }} ({{ "%.2f"|format(percent) }}%)
+                                Rs {{ "%.2f"|format(diff) }} ({{ "%.2f"|format(percent) }}%)
                             {% else %}
-                                ⏳
+                                <i class="bi bi-hourglass" title="In Progress"></i>
                             {% endif %}
                         </td>
                         <td data-label="Actions">
                             <span class="action-links">
-                                <a href="/edit/{{ stock.id }}">✏️</a>
-                                <a href="/delete/{{ stock.id }}">🗑️</a>
+                                <a href="/edit/{{ stock.id }}"><i class="bi bi-pen"></i></a>
+                                <a href="/delete/{{ stock.id }}"><i class="bi bi-trash"></i></a>
                             </span>
                         </td>
                     </tr>

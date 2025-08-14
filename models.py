@@ -21,6 +21,5 @@ class Stock(db.Model):
 
     # Flags
     alerted = db.Column(db.Boolean, default=False)  # True if alert has been sent
-
     def __repr__(self):
         return f"<Stock {self.symbol} ({self.full_name})>"
