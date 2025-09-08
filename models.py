@@ -1,7 +1,7 @@
 # © 2025 Rishabh Pandey. All rights reserved.
 
-
 from flask_sqlalchemy import SQLAlchemy
+import time
 
 db = SQLAlchemy()
 
@@ -14,12 +14,15 @@ class Stock(db.Model):
     bought_price = db.Column(db.Float, nullable=False)
     quantity = db.Column(db.Integer, nullable=False)
 
-    # Targets
+    # Only target price (no percent-based targets anymore)
     target_price = db.Column(db.Float, nullable=True)
-    target_percent = db.Column(db.Float, nullable=True)
-    use_percent = db.Column(db.Boolean, default=False)  # True → use percent, False → use price
 
-    # Flags
-    alerted = db.Column(db.Boolean, default=False)  # True if alert has been sent
+    # Store latest fetched values
+    current_price = db.Column(db.Float, nullable=True)
+    profit_loss = db.Column(db.Float, nullable=True)
+
+    # Timer-based alert system
+    last_alert_time = db.Column(db.Float, default=0.0)  # epoch timestamp
+
     def __repr__(self):
         return f"<Stock {self.symbol} ({self.full_name})>"
